@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=960" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Link Phishing Tracker</title>
   <style>
     :root {
@@ -53,6 +53,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
     }
 
@@ -118,11 +119,13 @@
     .input-group {
       display: flex;
       gap: 10px;
-      align-items: center;
+      flex-wrap: wrap;
     }
 
     .url-input-wrap {
       flex: 1;
+      min-width: 240px;
+      position: relative;
       display: flex;
       align-items: center;
     }
@@ -143,11 +146,6 @@
       border-color: var(--accent);
     }
 
-    .action-buttons {
-      display: flex;
-      gap: 10px;
-    }
-
     .btn {
       padding: 12px 18px;
       border-radius: 10px;
@@ -162,7 +160,6 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      white-space: nowrap;
     }
 
     .btn:hover {
@@ -202,6 +199,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
@@ -213,13 +211,6 @@
       color: #38bdf8;
       word-break: break-all;
       font-size: 0.95rem;
-    }
-
-    .result-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
     }
 
     .pill {
@@ -267,6 +258,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 16px;
     }
@@ -279,7 +271,7 @@
     .history-controls {
       display: flex;
       gap: 8px;
-      align-items: center;
+      flex-wrap: wrap;
     }
 
     .history-controls input,
@@ -432,10 +424,8 @@
             autocomplete="off"
           />
         </div>
-        <div class="action-buttons">
-          <button type="button" class="btn" id="pasteBtn">📋 Paste</button>
-          <button type="button" class="btn btn-primary" id="scanBtn">🔍 Analisis Link</button>
-        </div>
+        <button type="button" class="btn" id="pasteBtn">📋 Paste</button>
+        <button type="button" class="btn btn-primary" id="scanBtn">🔍 Analisis Link</button>
       </div>
     </section>
 
@@ -446,7 +436,7 @@
           <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 4px;">TARGET URL</div>
           <div class="result-url" id="resultUrl"></div>
         </div>
-        <div class="result-meta">
+        <div style="display: flex; align-items: center; gap: 10px;">
           <span class="pill" id="resultStatus">AMAN</span>
           <strong id="resultScore" style="font-size: 1.05rem;">0%</strong>
         </div>
@@ -503,6 +493,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // URL Webhook n8n tertanam permanen (auto-connect)
     const WEBHOOK_URL = "https://n8n-7cfa5ciwspnm.eu1.sumopod.my.id/webhook/b2cfbf53-8ab7-4154-90e4-512e552cb568";
     const STORAGE_KEY = "phishing_tracker_history_v1";
 
