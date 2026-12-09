@@ -1,1214 +1,704 @@
 <!DOCTYPE html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Link Phishing Tracker</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        n8n: {
-                            bg: '#121316',
-                            card: '#1b1d22',
-                            border: '#2d3139',
-                            pink: '#ff4f79',
-                            coral: '#ff6d5a'
-                        },
-                        deepseek: {
-                            blue: '#3b82f6',
-                            glow: '#60a5fa'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* n8n Dotted Canvas Background */
-        body {
-            background-color: #121316;
-            background-image: radial-gradient(#2a2e37 1.25px, transparent 1.25px);
-            background-size: 24px 24px;
-            color: #f3f4f6;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Link Phishing Tracker</title>
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #111827;
+      --bg-input: #0f172a;
+      --border: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --safe: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #121316;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #2d3139;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #3f4550;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
 
-        /* Animated Pipeline Connector Line */
-        @keyframes flowDash {
-            to {
-                stroke-dashoffset: -20;
-            }
-        }
-        .pipeline-dash {
-            stroke-dasharray: 5, 5;
-            animation: flowDash 1s linear infinite;
-        }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+    }
 
-        /* Scanning Laser Effect */
-        @keyframes scanLine {
-            0% { transform: translateY(-100%); opacity: 0; }
-            50% { opacity: 1; }
-            100% { transform: translateY(300%); opacity: 0; }
-        }
-        .animate-scan {
-            animation: scanLine 1.8s ease-in-out infinite;
-        }
+    .container {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
 
-        /* Subtle Glow */
-        .glow-blue {
-            box-shadow: 0 0 25px rgba(59, 130, 246, 0.15);
-        }
-    </style>
+    /* Header */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--safe);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--safe);
+      box-shadow: 0 0 8px var(--safe);
+    }
+
+    /* Scanner Box */
+    .scanner-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .scanner-card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .url-input-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .url-input-wrap input {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .url-input-wrap input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: #334155;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Result Card */
+    .result-card {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .result-card.active {
+      display: block;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .result-url {
+      font-family: monospace;
+      color: #38bdf8;
+      word-break: break-all;
+      font-size: 0.95rem;
+    }
+
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .pill-safe {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--safe);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .pill-warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .pill-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .analysis-body {
+      color: #e2e8f0;
+      line-height: 1.65;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+    }
+
+    /* History Card */
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .history-top h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .history-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-controls input,
+    .history-controls select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td.url-cell {
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: monospace;
+      color: #cbd5e1;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 7px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 24px 0;
+    }
+
+    /* Toast Error */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #ef4444;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: none;
+      z-index: 1000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.65;
+      font-size: 0.92rem;
+      color: #e2e8f0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-blue-500/30 selection:text-blue-200">
-
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- Header & Navigation -->
-    <header class="sticky top-0 z-40 backdrop-blur-md bg-[#121316]/85 border-b border-n8n-border">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <!-- Brand Logo -->
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-n8n-pink/20 to-blue-500/20 border border-n8n-pink/40 flex items-center justify-center shadow-lg">
-                    <i data-lucide="shield-alert" class="w-5 h-5 text-n8n-pink"></i>
-                </div>
-                <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">Link Phishing Tracker</h1>
-            </div>
-
-            <!-- Connection Badge & Settings Button -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="openSettingsModal()" id="mode-indicator-btn" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-medium bg-n8n-card border border-n8n-border hover:border-gray-600 transition">
-                    <span id="mode-dot" class="w-2 h-2 rounded-full bg-rose-400"></span>
-                    <span id="mode-label" class="text-rose-300 font-medium">Webhook Belum Diatur</span>
-                </button>
-
-                <button onclick="openSettingsModal()" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium transition shadow-lg shadow-blue-600/20">
-                    <i data-lucide="settings-2" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Konfigurasi Webhook</span>
-                </button>
-            </div>
-        </div>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <h1>Link Phishing Tracker</h1>
+      </div>
+      <div class="status-badge" id="webhookStatus">
+        <span class="status-dot"></span>
+        <span>Webhook Terhubung</span>
+      </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
-
-        <!-- Visual n8n Pipeline Status Bar -->
-        <section class="bg-n8n-card/90 backdrop-blur border border-n8n-border rounded-2xl p-4 sm:p-5 shadow-xl">
-            <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-mono uppercase tracking-wider text-gray-300 flex items-center gap-1.5">
-                    <i data-lucide="workflow" class="w-3.5 h-3.5 text-n8n-pink"></i>
-                    Workflow n8n
-                </span>
-                <span id="pipeline-status-text" class="text-xs font-mono text-gray-300">Siap memindai</span>
-            </div>
-
-            <!-- Interactive Nodes Visualization -->
-            <div class="grid grid-cols-1 md:grid-cols-11 items-center gap-2 sm:gap-3">
-                <!-- Node 1: Webhook -->
-                <div id="node-webhook" class="md:col-span-3 flex items-center gap-3 p-3 rounded-xl bg-[#14161a] border border-n8n-border transition-all duration-300">
-                    <div class="w-10 h-10 rounded-xl bg-n8n-pink/15 border border-n8n-pink/30 flex items-center justify-center shrink-0">
-                        <i data-lucide="webhook" class="w-5 h-5 text-n8n-pink"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-semibold text-white truncate">Webhook</div>
-                        <div class="text-[11px] font-mono text-n8n-pink truncate">GET</div>
-                    </div>
-                </div>
-
-                <!-- Connector 1 -->
-                <div class="hidden md:flex md:col-span-1 justify-center">
-                    <svg class="w-full h-4" viewBox="0 0 40 16">
-                        <line id="conn-1" x1="0" y1="8" x2="40" y2="8" stroke="#374151" stroke-width="2" />
-                    </svg>
-                </div>
-
-                <!-- Node 2: DeepSeek AI Agent -->
-                <div id="node-agent" class="md:col-span-3 flex items-center gap-3 p-3 rounded-xl bg-[#14161a] border border-n8n-border transition-all duration-300">
-                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center shrink-0">
-                        <i data-lucide="bot" class="w-5 h-5 text-blue-400"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-semibold text-white truncate">Link Phishing Tracker</div>
-                        <div class="text-[11px] font-mono text-blue-400 truncate">DeepSeek AI</div>
-                    </div>
-                </div>
-
-                <!-- Connector 2 -->
-                <div class="hidden md:flex md:col-span-1 justify-center">
-                    <svg class="w-full h-4" viewBox="0 0 40 16">
-                        <line id="conn-2" x1="0" y1="8" x2="40" y2="8" stroke="#374151" stroke-width="2" />
-                    </svg>
-                </div>
-
-                <!-- Node 3: Respond to Webhook -->
-                <div id="node-respond" class="md:col-span-3 flex items-center gap-3 p-3 rounded-xl bg-[#14161a] border border-n8n-border transition-all duration-300">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                        <i data-lucide="send" class="w-5 h-5 text-emerald-400"></i>
-                    </div>
-                    <div class="min-w-0">
-                        <div class="text-xs font-semibold text-white truncate">Respond to Webhook</div>
-                        <div class="text-[11px] font-mono text-emerald-400 truncate">Output</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Main URL Scanner Box -->
-        <section class="relative overflow-hidden bg-n8n-card border border-n8n-border rounded-2xl p-5 sm:p-7 shadow-2xl glow-blue">
-            <!-- Animated Scan Overlay -->
-            <div id="scan-overlay" class="hidden absolute inset-0 pointer-events-none z-10 bg-blue-950/20 backdrop-blur-[1px]">
-                <div class="w-full h-16 bg-gradient-to-b from-transparent via-blue-500/30 to-transparent animate-scan"></div>
-            </div>
-
-            <div class="max-w-3xl mx-auto text-center mb-6">
-                <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Periksa Keamanan Tautan Sebelum Diklik</h2>
-            </div>
-
-            <!-- Form Input -->
-            <form id="scanner-form" class="max-w-3xl mx-auto">
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-1">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <i data-lucide="link-2" class="w-5 h-5 text-gray-500"></i>
-                        </div>
-                        <input 
-                            type="text" 
-                            id="url-input" 
-                            placeholder="Tempel tautan di sini..." 
-                            class="w-full pl-11 pr-20 py-3.5 rounded-xl bg-[#121316] border border-n8n-border text-sm font-mono text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition"
-                            required
-                            autocomplete="off"
-                        >
-                        <button 
-                            type="button" 
-                            onclick="pasteFromClipboard()" 
-                            class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg bg-n8n-card hover:bg-gray-700 border border-n8n-border text-xs font-medium text-gray-300 flex items-center gap-1 transition"
-                            title="Tempel dari Clipboard"
-                        >
-                            <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
-                            <span>Paste</span>
-                        </button>
-                    </div>
-
-                    <button 
-                        type="submit" 
-                        id="analyze-btn"
-                        class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition active:scale-[0.99] shrink-0"
-                    >
-                        <i data-lucide="radar" class="w-4 h-4"></i>
-                        <span>Analisis Link</span>
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- AI Analysis Result Section (Hidden initially) -->
-        <section id="result-section" class="hidden space-y-4 transition-all duration-500">
-            <div class="bg-n8n-card border border-n8n-border rounded-2xl overflow-hidden shadow-2xl">
-                <!-- Result Header Banner -->
-                <div id="result-banner" class="p-5 sm:p-6 border-b border-n8n-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/15 to-transparent">
-                    <div class="flex items-start sm:items-center gap-4">
-                        <div id="result-icon-box" class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border">
-                            <i id="result-icon" data-lucide="shield-check" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span id="result-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
-                                    TAUTAN AMAN
-                                </span>
-                                <span id="result-source-tag" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-[#121316] text-blue-400 border border-n8n-border">
-                                    n8n Webhook
-                                </span>
-                            </div>
-                            <p id="result-url-display" class="mt-1.5 text-xs sm:text-sm font-mono text-gray-200 break-all"></p>
-                        </div>
-                    </div>
-
-                    <!-- Risk Score Gauge & Close Button -->
-                    <div class="flex items-center gap-4 bg-[#121316] px-4 py-3 rounded-xl border border-n8n-border shrink-0">
-                        <div>
-                            <div class="text-[11px] uppercase tracking-wider text-gray-300 font-medium">Skor Risiko</div>
-                            <div class="flex items-baseline gap-1">
-                                <span id="result-score" class="text-2xl font-extrabold font-mono text-emerald-400">12</span>
-                                <span class="text-xs text-gray-400 font-mono">/ 100</span>
-                            </div>
-                        </div>
-                        <div class="w-16 h-2.5 bg-gray-800 rounded-full overflow-hidden">
-                            <div id="result-score-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-700" style="width: 12%"></div>
-                        </div>
-                        <button type="button" onclick="closeResultSection()" class="ml-1 p-2 rounded-xl bg-n8n-card hover:bg-gray-800 border border-n8n-border text-gray-300 hover:text-white flex items-center gap-1.5 text-xs font-medium transition" title="Tutup Hasil Pemindaian">
-                            <i data-lucide="x" class="w-4 h-4"></i>
-                            <span class="hidden sm:inline">Tutup</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Result Body: Clean 2-Column Layout -->
-                <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <!-- Left Panel: Ringkasan Parameter Pengujian & Skor + Output Bersih DeepSeek -->
-                    <div class="lg:col-span-6 space-y-4">
-                        <div class="p-4 rounded-xl bg-[#121316] border border-n8n-border space-y-3">
-                            <div class="flex items-center justify-between">
-                                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                                    <i data-lucide="clipboard-check" class="w-4 h-4 text-blue-400"></i>
-                                    Keterangan Parameter Pengujian &amp; Skor
-                                </h3>
-                                <span id="param-pass-pill" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                                    6/6 Lolos
-                                </span>
-                            </div>
-
-                            <!-- Score Breakdown Mini Bar -->
-                            <div class="grid grid-cols-3 gap-2 pt-1">
-                                <div class="p-2.5 rounded-lg bg-[#181a20] border border-n8n-border text-center">
-                                    <div id="count-safe" class="text-base font-bold font-mono text-emerald-400">6</div>
-                                    <div class="text-[11px] text-gray-300">Lolos</div>
-                                </div>
-                                <div class="p-2.5 rounded-lg bg-[#181a20] border border-n8n-border text-center">
-                                    <div id="count-warn" class="text-base font-bold font-mono text-amber-400">0</div>
-                                    <div class="text-[11px] text-gray-300">Peringatan</div>
-                                </div>
-                                <div class="p-2.5 rounded-lg bg-[#181a20] border border-n8n-border text-center">
-                                    <div id="count-high" class="text-base font-bold font-mono text-rose-400">0</div>
-                                    <div class="text-[11px] text-gray-300">Berbahaya</div>
-                                </div>
-                            </div>
-
-                            <p id="score-explanation" class="text-xs sm:text-sm text-gray-200 leading-relaxed"></p>
-                        </div>
-
-                        <div class="p-4 rounded-xl bg-[#121316] border border-n8n-border space-y-2">
-                            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                                <i data-lucide="sparkles" class="w-4 h-4 text-blue-400"></i>
-                                Catatan DeepSeek Agent
-                            </h3>
-                            <div id="result-summary" class="text-xs sm:text-sm text-gray-200 leading-relaxed whitespace-pre-line max-h-60 overflow-y-auto"></div>
-                        </div>
-                    </div>
-
-                    <!-- Right Panel: 6 Parameter Pengujian URL -->
-                    <div class="lg:col-span-6 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                                <i data-lucide="scan-search" class="w-4 h-4 text-n8n-pink"></i>
-                                6 Parameter Pengujian URL
-                            </h3>
-                            <span id="score-breakdown-tag" class="text-[11px] font-mono text-gray-300">Skor: 12 / 100</span>
-                        </div>
-                        <div id="technical-indicators" class="space-y-2.5">
-                            <!-- Injected via JS -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Scan History Table -->
-        <section class="bg-n8n-card border border-n8n-border rounded-2xl p-5 sm:p-6 shadow-xl space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h3 class="text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="history" class="w-4 h-4 text-blue-400"></i>
-                    Riwayat Pemindaian
-                </h3>
-
-                <!-- Filter, Search & Export Actions -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input 
-                            type="text" 
-                            id="history-search" 
-                            oninput="renderHistory()"
-                            placeholder="Cari URL..." 
-                            class="pl-8 pr-3 py-1.5 rounded-xl bg-[#121316] border border-n8n-border text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 w-40 sm:w-48"
-                        >
-                    </div>
-
-                    <select id="history-filter" onchange="renderHistory()" class="px-3 py-1.5 rounded-xl bg-[#121316] border border-n8n-border text-xs text-gray-200 focus:outline-none focus:border-blue-500">
-                        <option value="ALL">Semua Status</option>
-                        <option value="SAFE">Aman</option>
-                        <option value="SUSPICIOUS">Mencurigakan</option>
-                        <option value="PHISHING">Phishing</option>
-                    </select>
-
-                    <button onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-xl bg-[#121316] hover:bg-gray-800 border border-n8n-border text-xs font-medium text-gray-200 flex items-center gap-1.5 transition" title="Unduh CSV">
-                        <i data-lucide="download" class="w-3.5 h-3.5 text-blue-400"></i>
-                        <span>CSV</span>
-                    </button>
-
-                    <button onclick="clearHistory()" class="p-1.5 rounded-xl bg-[#121316] hover:bg-rose-500/10 border border-n8n-border hover:border-rose-500/30 text-gray-300 hover:text-rose-400 transition" title="Hapus Riwayat">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Responsive Table -->
-            <div class="overflow-x-auto rounded-xl border border-n8n-border">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-[#14161a] border-b border-n8n-border text-[11px] font-mono uppercase tracking-wider text-gray-300">
-                            <th class="py-3 px-4">Waktu</th>
-                            <th class="py-3 px-4">Target URL</th>
-                            <th class="py-3 px-4">Status</th>
-                            <th class="py-3 px-4">Skor</th>
-                            <th class="py-3 px-4 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="history-table-body" class="divide-y divide-n8n-border text-xs">
-                        <!-- Rows injected via JS -->
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="border-t border-n8n-border py-5 text-center text-xs text-gray-400">
-        <p>Link Phishing Tracker</p>
-    </footer>
-
-    <!-- MODAL: Webhook Configuration Settings -->
-    <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="bg-n8n-card border border-n8n-border rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
-            <div class="flex items-center justify-between border-b border-n8n-border pb-4">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-n8n-pink/15 border border-n8n-pink/30 flex items-center justify-center">
-                        <i data-lucide="webhook" class="w-5 h-5 text-n8n-pink"></i>
-                    </div>
-                    <h3 class="text-base font-bold text-white">Konfigurasi Webhook n8n</h3>
-                </div>
-                <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-xs font-medium text-gray-200 mb-1.5">URL Webhook n8n (GET)</label>
-                    <input 
-                        type="url" 
-                        id="webhook-url-input" 
-                        placeholder="https://n8n.domainanda.com/webhook/phishing-tracker" 
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#121316] border border-n8n-border text-xs font-mono text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
-                    >
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-gray-200 mb-1.5">Nama Parameter Query</label>
-                        <input 
-                            type="text" 
-                            id="param-name-input" 
-                            value="url"
-                            placeholder="url" 
-                            class="w-full px-3.5 py-2 rounded-xl bg-[#121316] border border-n8n-border text-xs font-mono text-white focus:outline-none focus:border-blue-500"
-                        >
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-medium text-gray-200 mb-1.5">Session ID (Memory)</label>
-                        <input 
-                            type="text" 
-                            id="session-id-input" 
-                            value="web-tracker-session-01"
-                            class="w-full px-3.5 py-2 rounded-xl bg-[#121316] border border-n8n-border text-xs font-mono text-white focus:outline-none focus:border-blue-500"
-                        >
-                    </div>
-                </div>
-
-                <!-- Multi-param compatibility toggle -->
-                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#121316] border border-n8n-border cursor-pointer select-none">
-                    <input type="checkbox" id="multi-param-input" checked class="w-4 h-4 rounded accent-blue-600">
-                    <span class="text-xs text-gray-200">Kirim juga alias parameter umum (<code class="text-blue-400">link</code>, <code class="text-blue-400">chatInput</code>)</span>
-                </label>
-
-                <!-- Preview Request URL -->
-                <div class="p-3 rounded-xl bg-[#121316] border border-n8n-border">
-                    <div id="preview-get-url" class="text-[11px] font-mono text-blue-400 break-all">
-                        GET https://.../webhook?url=https://contoh.com&sessionId=web-tracker-session-01
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-n8n-border">
-                <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-gray-800 transition">
-                    Batal
-                </button>
-                <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition shadow-lg shadow-blue-600/20">
-                    Simpan
-                </button>
-            </div>
+    <!-- Scanner Input -->
+    <section class="scanner-card">
+      <h2>Periksa Keamanan Tautan Sebelum Diklik</h2>
+      <div class="input-group">
+        <div class="url-input-wrap">
+          <input
+            type="url"
+            id="urlInput"
+            placeholder="Tempel tautan di sini (contoh: https://example.com)"
+            autocomplete="off"
+          />
         </div>
+        <button type="button" class="btn" id="pasteBtn">📋 Paste</button>
+        <button type="button" class="btn btn-primary" id="scanBtn">🔍 Analisis Link</button>
+      </div>
+    </section>
+
+    <!-- Result Box -->
+    <section class="result-card" id="resultCard">
+      <div class="result-header">
+        <div>
+          <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 4px;">TARGET URL</div>
+          <div class="result-url" id="resultUrl"></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span class="pill" id="resultStatus">AMAN</span>
+          <strong id="resultScore" style="font-size: 1.05rem;">0%</strong>
+        </div>
+      </div>
+      <div class="analysis-body" id="resultContent"></div>
+    </section>
+
+    <!-- History Table -->
+    <section class="history-card">
+      <div class="history-top">
+        <h3>🕒 Riwayat Pemindaian</h3>
+        <div class="history-controls">
+          <input type="text" id="searchInput" placeholder="Cari URL..." />
+          <select id="statusFilter">
+            <option value="ALL">Semua Status</option>
+            <option value="AMAN">Aman</option>
+            <option value="MENCURIGAKAN">Mencurigakan</option>
+            <option value="BERBAHAYA">Berbahaya</option>
+          </select>
+          <button type="button" class="btn btn-sm" id="exportCsvBtn">📥 CSV</button>
+          <button type="button" class="btn btn-sm" id="clearHistoryBtn">🗑️</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Target URL</th>
+              <th>Status</th>
+              <th>Skor</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="modalTitle">Detail Analisis</strong>
+        <button type="button" class="btn btn-sm" id="closeModalBtn">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
+  </div>
 
-    <script>
-        // --- State & Storage Keys ---
-        const STORAGE_KEYS = {
-            SETTINGS: 'n8n_phishing_tracker_settings_v2',
-            HISTORY: 'n8n_phishing_tracker_history_v2'
-        };
+  <!-- Error Toast -->
+  <div class="toast" id="toast"></div>
 
-        let appSettings = {
-            webhookUrl: '',
-            paramName: 'url',
-            sessionId: 'web-tracker-session-01',
-            sendMultiParams: true
-        };
+  <script>
+    // URL Webhook n8n tertanam permanen (auto-connect)
+    const WEBHOOK_URL = "https://n8n-7cfa5ciwspnm.eu1.sumopod.my.id/webhook/b2cfbf53-8ab7-4154-90e4-512e552cb568";
+    const STORAGE_KEY = "phishing_tracker_history_v1";
 
-        let scanHistory = [];
+    const urlInput = document.getElementById("urlInput");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const scanBtn = document.getElementById("scanBtn");
+    const resultCard = document.getElementById("resultCard");
+    const resultUrl = document.getElementById("resultUrl");
+    const resultStatus = document.getElementById("resultStatus");
+    const resultScore = document.getElementById("resultScore");
+    const resultContent = document.getElementById("resultContent");
+    const historyBody = document.getElementById("historyBody");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const detailModal = document.getElementById("detailModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const toast = document.getElementById("toast");
 
-        // --- Initialization ---
-        document.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            loadSettings();
-            loadHistory();
-            updateConnectionUI();
-            renderHistory();
+    let scanHistory = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-            ['webhook-url-input', 'param-name-input', 'session-id-input'].forEach(id => {
-                document.getElementById(id).addEventListener('input', updatePreviewGetUrl);
-            });
-            document.getElementById('multi-param-input').addEventListener('change', updatePreviewGetUrl);
+    function showToast(message) {
+      toast.textContent = message;
+      toast.style.display = "block";
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.display = "none";
+      }, 4500);
+    }
+
+    function formatTime(dateObj = new Date()) {
+      const pad = (n) => String(n).padStart(2, "0");
+      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      return `${pad(dateObj.getHours())}.${pad(dateObj.getMinutes())} • ${pad(dateObj.getDate())} ${months[dateObj.getMonth()]}`;
+    }
+
+    function parseAnalysis(rawText) {
+      const text = typeof rawText === "string" ? rawText : JSON.stringify(rawText, null, 2);
+      const upper = text.toUpperCase();
+
+      let status = "AMAN";
+      if (upper.includes("BERBAHAYA") || upper.includes("PHISHING") || upper.includes("TINGGI")) {
+        status = "BERBAHAYA";
+      } else if (upper.includes("MENCURIGAKAN") || upper.includes("WASPADA") || upper.includes("SEDANG")) {
+        status = "MENCURIGAKAN";
+      }
+
+      const scoreMatch = text.match(/(\d{1,3})\s*%/);
+      let score = scoreMatch ? Math.min(100, parseInt(scoreMatch[1], 10)) : (status === "BERBAHAYA" ? 85 : status === "MENCURIGAKAN" ? 50 : 10);
+
+      return { status, score, detail: text };
+    }
+
+    function getPillClass(status) {
+      if (status === "BERBAHAYA") return "pill-danger";
+      if (status === "MENCURIGAKAN") return "pill-warn";
+      return "pill-safe";
+    }
+
+    function renderHistory() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const filter = statusFilter.value;
+
+      const filtered = scanHistory.filter((item) => {
+        const matchUrl = item.url.toLowerCase().includes(keyword);
+        const matchStatus = filter === "ALL" || item.status === filter;
+        return matchUrl && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        historyBody.innerHTML = `<tr><td colspan="5" class="empty-state">Belum ada riwayat pemindaian.</td></tr>`;
+        return;
+      }
+
+      historyBody.innerHTML = filtered
+        .map(
+          (item) => `
+          <tr>
+            <td>${item.time}</td>
+            <td class="url-cell" title="${item.url}">${item.url}</td>
+            <td><span class="pill ${getPillClass(item.status)}">${item.status}</span></td>
+            <td><strong>${item.score}%</strong></td>
+            <td><button type="button" class="btn btn-sm" onclick="openDetail('${item.id}')">Detail</button></td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    window.openDetail = function (id) {
+      const item = scanHistory.find((entry) => entry.id === id);
+      if (!item) return;
+      modalTitle.textContent = `${item.status} (${item.score}%) — ${item.url}`;
+      modalBody.textContent = item.detail;
+      detailModal.classList.add("open");
+    };
+
+    closeModalBtn.addEventListener("click", () => detailModal.classList.remove("open"));
+    detailModal.addEventListener("click", (e) => {
+      if (e.target === detailModal) detailModal.classList.remove("open");
+    });
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        if (clip) urlInput.value = clip.trim();
+      } catch {
+        showToast("Izin clipboard ditolak browser. Tempel manual dengan Ctrl+V.");
+      }
+    });
+
+    async function analyzeUrl() {
+      let targetUrl = urlInput.value.trim();
+      if (!targetUrl) {
+        showToast("Masukkan URL terlebih dahulu.");
+        return;
+      }
+      if (!/^https?:\/\//i.test(targetUrl)) {
+        targetUrl = "https://" + targetUrl;
+        urlInput.value = targetUrl;
+      }
+
+      scanBtn.disabled = true;
+      scanBtn.textContent = "⏳ Menganalisis...";
+
+      try {
+        const endpoint = `${WEBHOOK_URL}?url=${encodeURIComponent(targetUrl)}`;
+        const response = await fetch(endpoint, { method: "GET" });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const contentType = response.headers.get("content-type") || "";
+        let rawData;
+        if (contentType.includes("application/json")) {
+          const json = await response.json();
+          rawData = json.output || json.hasil_analisis || json.result || json.message || JSON.stringify(json, null, 2);
+        } else {
+          rawData = await response.text();
+        }
+
+        const parsed = parseAnalysis(rawData);
+
+        resultUrl.textContent = targetUrl;
+        resultStatus.textContent = parsed.status;
+        resultStatus.className = `pill ${getPillClass(parsed.status)}`;
+        resultScore.textContent = `${parsed.score}%`;
+        resultContent.textContent = parsed.detail;
+        resultCard.classList.add("active");
+
+        scanHistory.unshift({
+          id: String(Date.now()),
+          time: formatTime(new Date()),
+          url: targetUrl,
+          status: parsed.status,
+          score: parsed.score,
+          detail: parsed.detail
         });
-
-        // --- Settings Management ---
-        function loadSettings() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS) || localStorage.getItem('n8n_phishing_tracker_settings_v1');
-                if (saved) {
-                    appSettings = { ...appSettings, ...JSON.parse(saved) };
-                }
-            } catch (e) {
-                console.error('Gagal memuat pengaturan:', e);
-            }
-        }
-
-        function saveSettings() {
-            const url = document.getElementById('webhook-url-input').value.trim();
-            const param = document.getElementById('param-name-input').value.trim() || 'url';
-            const session = document.getElementById('session-id-input').value.trim() || 'web-tracker-session-01';
-            const sendMultiParams = document.getElementById('multi-param-input').checked;
-
-            appSettings = { webhookUrl: url, paramName: param, sessionId: session, sendMultiParams };
-            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
-            
-            updateConnectionUI();
-            closeSettingsModal();
-            showToast(url ? 'URL Webhook n8n berhasil disimpan.' : 'URL Webhook dihapus.', url ? 'success' : 'warning');
-        }
-
-        function updateConnectionUI() {
-            const dot = document.getElementById('mode-dot');
-            const label = document.getElementById('mode-label');
-            if (appSettings.webhookUrl) {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                label.textContent = 'Webhook Terhubung';
-                label.className = 'text-emerald-300 font-medium';
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-                label.textContent = 'Webhook Belum Diatur';
-                label.className = 'text-rose-300 font-medium';
-            }
-        }
-
-        function updatePreviewGetUrl() {
-            const url = document.getElementById('webhook-url-input').value.trim() || 'https://n8n.domainanda.com/webhook/phishing-tracker';
-            const param = document.getElementById('param-name-input').value.trim() || 'url';
-            const session = document.getElementById('session-id-input').value.trim() || 'web-tracker-session-01';
-            const multi = document.getElementById('multi-param-input').checked;
-            const sep = url.includes('?') ? '&' : '?';
-            const extra = multi ? '&link=https://contoh.com&chatInput=https://contoh.com' : '';
-            document.getElementById('preview-get-url').textContent = `GET ${url}${sep}${param}=https://contoh.com${extra}&sessionId=${session}`;
-        }
-
-        function openSettingsModal() {
-            document.getElementById('webhook-url-input').value = appSettings.webhookUrl;
-            document.getElementById('param-name-input').value = appSettings.paramName;
-            document.getElementById('session-id-input').value = appSettings.sessionId;
-            document.getElementById('multi-param-input').checked = appSettings.sendMultiParams !== false;
-            updatePreviewGetUrl();
-            document.getElementById('settings-modal').classList.remove('hidden');
-        }
-
-        function closeSettingsModal() {
-            document.getElementById('settings-modal').classList.add('hidden');
-        }
-
-        function closeResultSection() {
-            document.getElementById('result-section').classList.add('hidden');
-            setPipelineState('idle');
-        }
-
-        async function pasteFromClipboard() {
-            try {
-                const text = await navigator.clipboard.readText();
-                if (text) {
-                    document.getElementById('url-input').value = text.trim();
-                    showToast('Tautan ditempel dari clipboard.', 'info');
-                }
-            } catch (err) {
-                showToast('Izin clipboard dibatasi browser. Silakan tekan Ctrl+V.', 'warning');
-            }
-        }
-
-        // --- Pipeline Animation Helpers ---
-        function setPipelineState(step) {
-            const nWebhook = document.getElementById('node-webhook');
-            const nAgent = document.getElementById('node-agent');
-            const nRespond = document.getElementById('node-respond');
-            const c1 = document.getElementById('conn-1');
-            const c2 = document.getElementById('conn-2');
-            const statusText = document.getElementById('pipeline-status-text');
-
-            [nWebhook, nAgent, nRespond].forEach(el => {
-                el.classList.remove('border-n8n-pink', 'border-blue-500', 'border-emerald-400', 'ring-2', 'ring-blue-500/20', 'ring-n8n-pink/20', 'ring-emerald-400/20');
-                el.classList.add('border-n8n-border');
-            });
-            [c1, c2].forEach(c => {
-                c.setAttribute('stroke', '#374151');
-                c.classList.remove('pipeline-dash');
-            });
-
-            if (step === 'webhook') {
-                nWebhook.classList.replace('border-n8n-border', 'border-n8n-pink');
-                nWebhook.classList.add('ring-2', 'ring-n8n-pink/20');
-                c1.setAttribute('stroke', '#ff4f79');
-                c1.classList.add('pipeline-dash');
-                statusText.textContent = '1/3 Mengirim GET ke Webhook...';
-                statusText.className = 'text-xs font-mono text-n8n-pink';
-            } else if (step === 'agent') {
-                nAgent.classList.replace('border-n8n-border', 'border-blue-500');
-                nAgent.classList.add('ring-2', 'ring-blue-500/20');
-                c1.setAttribute('stroke', '#3b82f6');
-                c2.setAttribute('stroke', '#3b82f6');
-                c2.classList.add('pipeline-dash');
-                statusText.textContent = '2/3 DeepSeek AI menganalisis...';
-                statusText.className = 'text-xs font-mono text-blue-400';
-            } else if (step === 'respond') {
-                nRespond.classList.replace('border-n8n-border', 'border-emerald-400');
-                nRespond.classList.add('ring-2', 'ring-emerald-400/20');
-                c1.setAttribute('stroke', '#10b981');
-                c2.setAttribute('stroke', '#10b981');
-                statusText.textContent = '3/3 Respons diterima!';
-                statusText.className = 'text-xs font-mono text-emerald-400';
-            } else {
-                statusText.textContent = 'Siap memindai';
-                statusText.className = 'text-xs font-mono text-gray-300';
-            }
-        }
-
-        // --- Core Scanning Logic ---
-        document.getElementById('scanner-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            let rawUrl = document.getElementById('url-input').value.trim();
-            if (!rawUrl) return;
-
-            if (!appSettings.webhookUrl) {
-                showToast('Masukkan URL Webhook n8n terlebih dahulu.', 'error');
-                openSettingsModal();
-                return;
-            }
-
-            if (!/^https?:\/\//i.test(rawUrl)) {
-                rawUrl = 'http://' + rawUrl;
-            }
-
-            const btn = document.getElementById('analyze-btn');
-            const overlay = document.getElementById('scan-overlay');
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memindai...</span>`;
-            lucide.createIcons();
-            overlay.classList.remove('hidden');
-
-            try {
-                setPipelineState('webhook');
-                await sleep(250);
-
-                setPipelineState('agent');
-                const analysisResult = await callLiveN8nWebhook(rawUrl);
-
-                setPipelineState('respond');
-                await sleep(200);
-
-                renderAnalysisResult(analysisResult);
-                addHistoryRecord(analysisResult);
-                showToast('Analisis selesai.', 'success');
-
-            } catch (error) {
-                console.error(error);
-                setPipelineState('idle');
-                showToast(`Gagal menghubungi Webhook n8n: ${error.message}`, 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="radar" class="w-4 h-4"></i><span>Analisis Link</span>`;
-                overlay.classList.add('hidden');
-                lucide.createIcons();
-            }
-        });
-
-        // --- Live n8n GET Webhook Integration ---
-        async function callLiveN8nWebhook(targetUrl) {
-            const base = appSettings.webhookUrl;
-            const separator = base.includes('?') ? '&' : '?';
-            const params = new URLSearchParams();
-            params.set(appSettings.paramName || 'url', targetUrl);
-            if (appSettings.sendMultiParams !== false) {
-                if (appSettings.paramName !== 'url') params.set('url', targetUrl);
-                params.set('link', targetUrl);
-                params.set('chatInput', targetUrl);
-            }
-            params.set('sessionId', appSettings.sessionId || 'web-tracker-session-01');
-
-            const requestUrl = `${base}${separator}${params.toString()}`;
-
-            let response;
-            try {
-                response = await fetch(requestUrl, {
-                    method: 'GET',
-                    headers: {
-                        'Accept': 'application/json, text/plain'
-                    }
-                });
-            } catch (networkErr) {
-                throw new Error('Koneksi ditolak / CORS diblokir.');
-            }
-
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status} (${response.statusText})`);
-            }
-
-            const rawText = await response.text();
-            let parsedJson = null;
-            try {
-                parsedJson = JSON.parse(rawText);
-            } catch (_) {
-                // Plain text response
-            }
-
-            const indicators = extractTechnicalIndicators(targetUrl);
-            const heuristicScore = calculateHeuristicScore(indicators);
-            let rawAiText = '';
-            let explicitStatus = null;
-            let explicitScore = null;
-
-            if (parsedJson) {
-                const obj = Array.isArray(parsedJson) ? parsedJson[0] : parsedJson;
-                rawAiText = obj.output || obj.text || obj.message || obj.summary || obj.response || JSON.stringify(obj, null, 2);
-
-                if (obj.status) {
-                    const s = String(obj.status).toUpperCase();
-                    if (s.includes('PHISH') || s.includes('BAHAYA') || s.includes('TINGGI') || s.includes('HIGH') || s.includes('DANGER')) explicitStatus = 'PHISHING';
-                    else if (s.includes('SUSP') || s.includes('CURIGA') || s.includes('SEDANG') || s.includes('MEDIUM') || s.includes('WARN')) explicitStatus = 'SUSPICIOUS';
-                    else if (s.includes('SAFE') || s.includes('AMAN') || s.includes('RENDAH') || s.includes('LOW')) explicitStatus = 'SAFE';
-                }
-
-                if (typeof obj.riskScore === 'number') {
-                    explicitScore = Math.min(100, Math.max(0, Math.round(obj.riskScore)));
-                } else if (typeof obj.score === 'number') {
-                    explicitScore = Math.min(100, Math.max(0, Math.round(obj.score)));
-                }
-            } else {
-                rawAiText = rawText || '';
-            }
-
-            const cleanedAiText = cleanMarkdownText(rawAiText);
-            const isGreetingOnly = isAgentGreetingResponse(cleanedAiText);
-
-            let status = explicitStatus || (isGreetingOnly ? statusFromHeuristic(heuristicScore) : inferStatusFromText(cleanedAiText, heuristicScore));
-            let riskScore = explicitScore !== null ? explicitScore : computeFinalScore(status, heuristicScore);
-
-            const scoreExplanation = buildParameterSummaryText(status, riskScore, indicators, targetUrl);
-            const agentNotes = isGreetingOnly
-                ? buildCleanAgentSummary(status, riskScore, indicators, targetUrl)
-                : cleanedAiText;
-
-            return {
-                id: 'scan-' + Date.now(),
-                timestamp: new Date().toISOString(),
-                url: targetUrl,
-                status,
-                riskScore,
-                scoreExplanation,
-                summary: agentNotes,
-                indicators,
-                source: 'n8n Webhook'
-            };
-        }
-
-        function cleanMarkdownText(text) {
-            if (!text) return '';
-            return String(text)
-                .replace(/\*\*(.*?)\*\*/g, '$1')
-                .replace(/__(.*?)__/g, '$1')
-                .replace(/`([^`]+)`/g, '$1')
-                .replace(/^#{1,6}\s+/gm, '')
-                .replace(/\n{3,}/g, '\n\n')
-                .trim();
-        }
-
-        function isAgentGreetingResponse(text) {
-            const lower = text.toLowerCase();
-            const patterns = [
-                'silakan kirimkan url',
-                'silakan kirim url',
-                'halo! saya siap membantu',
-                'kirimkan url yang ingin anda analisis',
-                'masukkan url yang ingin',
-                'please provide the url',
-                'send me the url'
-            ];
-            return patterns.some(p => lower.includes(p));
-        }
-
-        function statusFromHeuristic(score) {
-            if (score >= 65) return 'PHISHING';
-            if (score >= 25) return 'SUSPICIOUS';
-            return 'SAFE';
-        }
-
-        function inferStatusFromText(text, heuristicScore) {
-            const lower = text.toLowerCase();
-
-            if (/tingkat risiko\s*:\s*tinggi/i.test(text) || /status\s*:\s*(phishing|berbahaya|tinggi)/i.test(text)) {
-                return 'PHISHING';
-            }
-            if (/tingkat risiko\s*:\s*sedang/i.test(text) || /status\s*:\s*(mencurigakan|sedang|waspada)/i.test(text)) {
-                return 'SUSPICIOUS';
-            }
-            if (/tingkat risiko\s*:\s*rendah/i.test(text) || /status\s*:\s*(aman|rendah|legitimate)/i.test(text)) {
-                return 'SAFE';
-            }
-
-            const cleaned = lower
-                .replace(/tidak menjamin bahwa sebuah situs 100% aman atau berbahaya/g, '')
-                .replace(/aman atau berbahaya/g, '');
-
-            if (cleaned.includes('terindikasi phishing') || cleaned.includes('situs phishing') || cleaned.includes('tautan berbahaya') || cleaned.includes('penipuan')) {
-                return 'PHISHING';
-            }
-            if (cleaned.includes('mencurigakan') || cleaned.includes('perlu diwaspadai') || cleaned.includes('shortlink') || cleaned.includes('pengalihan')) {
-                return 'SUSPICIOUS';
-            }
-            if (cleaned.includes('situs resmi') || cleaned.includes('domain resmi') || cleaned.includes('relatif aman') || cleaned.includes('tautan aman')) {
-                return 'SAFE';
-            }
-
-            return statusFromHeuristic(heuristicScore);
-        }
-
-        function calculateHeuristicScore(indicators) {
-            let score = 5;
-            indicators.forEach(item => {
-                if (item.risk === 'high') score += 35;
-                else if (item.risk === 'warn') score += 18;
-            });
-            return Math.min(98, score);
-        }
-
-        function computeFinalScore(status, heuristicScore) {
-            if (status === 'PHISHING') return Math.max(80, heuristicScore);
-            if (status === 'SUSPICIOUS') return Math.min(70, Math.max(35, heuristicScore));
-            return Math.min(20, heuristicScore);
-        }
-
-        function buildParameterSummaryText(status, riskScore, indicators, targetUrl) {
-            const safeCount = indicators.filter(i => i.risk === 'safe').length;
-            const warnItems = indicators.filter(i => i.risk === 'warn');
-            const highItems = indicators.filter(i => i.risk === 'high');
-
-            if (highItems.length === 0 && warnItems.length === 0) {
-                return `Skor risiko ${riskScore}/100 (Rendah) diperoleh karena seluruh 6 parameter pengujian URL lolos tanpa temuan anomali. Tautan ${targetUrl} menggunakan protokol terenkripsi HTTPS, domain valid, serta struktur path yang bersih.`;
-            }
-
-            const flaggedNames = [...highItems, ...warnItems]
-                .map(i => i.label.replace(/^\d+\.\s*/, ''))
-                .join(', ');
-
-            return `Skor risiko ${riskScore}/100 dihitung dari hasil pengujian 6 parameter: ${safeCount} parameter lolos, ${warnItems.length} peringatan, dan ${highItems.length} berbahaya. Faktor yang memengaruhi skor terdapat pada: ${flaggedNames}.`;
-        }
-
-        function buildCleanAgentSummary(status, riskScore, indicators, targetUrl) {
-            let parsedHost = targetUrl;
-            try {
-                parsedHost = new URL(targetUrl).hostname;
-            } catch (_) {}
-
-            const levelText = status === 'PHISHING' ? 'TINGGI' : status === 'SUSPICIOUS' ? 'SEDANG' : 'RENDAH';
-            const passed = indicators.filter(i => i.risk === 'safe').length;
-            const issues = indicators.filter(i => i.risk !== 'safe');
-
-            const issueLines = issues.length > 0
-                ? issues.map(i => `- ${i.label.replace(/^\d+\.\s*/, '')}: ${i.detail}`).join('\n')
-                : '- Tidak ditemukan pola pemalsuan domain, ekstensi berisiko, maupun kata kunci mencurigakan.';
-
-            return `Target URL: ${targetUrl}\nHost Domain: ${parsedHost}\nTingkat Risiko: ${levelText} (Skor ${riskScore}/100)\nHasil Pengujian: ${passed} dari 6 parameter dinyatakan lolos.\n\nTemuan Utama:\n${issueLines}`;
-        }
-
-        // --- 6 URL Test Parameters Extractor ---
-        function extractTechnicalIndicators(targetUrl) {
-            let parsed;
-            try {
-                parsed = new URL(targetUrl);
-            } catch {
-                parsed = { protocol: 'http:', hostname: targetUrl, pathname: '/', search: '', port: '' };
-            }
-
-            const host = parsed.hostname.toLowerCase();
-            const full = targetUrl.toLowerCase();
-            const indicators = [];
-
-            // 1. Protokol Enkripsi (HTTP vs HTTPS)
-            const isHttps = parsed.protocol === 'https:';
-            indicators.push({
-                label: '1. Protokol Enkripsi (HTTP vs HTTPS)',
-                detail: isHttps
-                    ? 'Menggunakan HTTPS terenkripsi (TLS/SSL aktif)'
-                    : 'Menggunakan HTTP biasa tanpa enkripsi — lalu lintas data rentan disadap',
-                risk: isHttps ? 'safe' : 'high'
-            });
-
-            // 2. Otoritas & Ekstensi Domain (TLD)
-            const officialTlds = ['.go.id', '.ac.id', '.sch.id', '.or.id', '.mil.id', '.gov', '.edu'];
-            const riskyTlds = ['.xyz', '.top', '.club', '.online', '.site', '.icu', '.tk', '.ml', '.ga', '.cf', '.gq', '.vip', '.work', '.click'];
-            const isOfficial = officialTlds.some(tld => host.endsWith(tld));
-            const isRiskyTld = riskyTlds.some(tld => host.endsWith(tld));
-            indicators.push({
-                label: '2. Otoritas & Ekstensi Domain (TLD)',
-                detail: isOfficial
-                    ? `Menggunakan domain otoritas terverifikasi (${host})`
-                    : isRiskyTld
-                    ? `Ekstensi domain berisiko tinggi (${host.split('.').pop()}) yang sering disalahgunakan`
-                    : `Domain umum standar (${host})`,
-                risk: isRiskyTld ? 'high' : 'safe'
-            });
-
-            // 3. Kedalaman Subdomain & Layanan Shortlink
-            const parts = host.split('.').filter(Boolean);
-            const shorteners = ['bit.ly', 'tinyurl.com', 's.id', 't.co', 'cutt.ly', 'rb.gy', 'is.gd', 'goo.gl'];
-            const isShortener = shorteners.includes(host) || host.startsWith('lnk.');
-            const deepSubdomain = parts.length > 4;
-            indicators.push({
-                label: '3. Kedalaman Subdomain & Shortlink',
-                detail: isShortener
-                    ? `Menggunakan layanan pemendek/pengalih tautan (${host}) yang menyamarkan URL tujuan akhir`
-                    : deepSubdomain
-                    ? `Terdeteksi ${parts.length - 2} tingkat subdomain berlebih untuk mengaburkan domain utama`
-                    : `Struktur subdomain normal (${parts.length} segmen host)`,
-                risk: (isShortener || deepSubdomain) ? 'warn' : 'safe'
-            });
-
-            // 4. Pola Typo-squatting / Karakter Menipu
-            const hasPunycode = host.includes('xn--');
-            const brandSpoofPatterns = [
-                /b[c0]a[-.]/, /br[i1][-.]/, /mand[i1]r[i1][-.]/, /bn[i1][-.]/,
-                /d[a4]n[a4][-.]/, /g[o0]p[a4]y[-.]/, /sh[o0]p[e3][e3][-.]/, /k[e3]m[e3]nhub[-.].*\.(xyz|top|com|online)/
-            ];
-            const isSpoofed = !isOfficial && brandSpoofPatterns.some(rx => rx.test(host));
-            indicators.push({
-                label: '4. Pola Typo-squatting & Karakter Menipu',
-                detail: (hasPunycode || isSpoofed)
-                    ? 'Terdeteksi pola peniruan nama merek/instansi atau karakter homograph'
-                    : 'Tidak ditemukan pemalsuan ejaan domain atau karakter punycode (xn--)',
-                risk: (hasPunycode || isSpoofed) ? 'high' : 'safe'
-            });
-
-            // 5. Struktur Path & Kata Kunci Sensitif
-            const socialKeywords = ['login', 'signin', 'verify', 'verifikasi', 'update-akun', 'hadiah', 'kaget', 'blokir', 'token', 'otp', 'password'];
-            const foundKeywords = socialKeywords.filter(kw => full.includes(kw));
-            indicators.push({
-                label: '5. Struktur Path & Kata Kunci Sensitif',
-                detail: foundKeywords.length > 0
-                    ? `Ditemukan kata kunci sensitif: "${foundKeywords.slice(0, 3).join(', ')}"`
-                    : 'Path URL bersih tanpa kata kunci pemicu urgensi atau permintaan kredensial',
-                risk: foundKeywords.length > 0 ? 'warn' : 'safe'
-            });
-
-            // 6. Penggunaan Alamat IP Mentah atau Port Non-Standar
-            const isRawIp = /^(\d{1,3}\.){3}\d{1,3}$/.test(host);
-            const hasCustomPort = parsed.port && parsed.port !== '80' && parsed.port !== '443';
-            indicators.push({
-                label: '6. Alamat IP Mentah & Port Non-Standar',
-                detail: (isRawIp || hasCustomPort)
-                    ? `Mengakses host lewat IP mentah atau port khusus (${parsed.port || 'IP'}) tanpa nama domain`
-                    : 'Menggunakan resolusi DNS domain dan port web standar (80/443)',
-                risk: (isRawIp || hasCustomPort) ? 'high' : 'safe'
-            });
-
-            return indicators;
-        }
-
-        // --- Render Result Card ---
-        function renderAnalysisResult(res) {
-            const section = document.getElementById('result-section');
-            const banner = document.getElementById('result-banner');
-            const iconBox = document.getElementById('result-icon-box');
-            const icon = document.getElementById('result-icon');
-            const badge = document.getElementById('result-badge');
-            const sourceTag = document.getElementById('result-source-tag');
-            const urlDisplay = document.getElementById('result-url-display');
-            const scoreEl = document.getElementById('result-score');
-            const scoreBar = document.getElementById('result-score-bar');
-            const scoreBreakdownTag = document.getElementById('score-breakdown-tag');
-            const paramPassPill = document.getElementById('param-pass-pill');
-            const countSafeEl = document.getElementById('count-safe');
-            const countWarnEl = document.getElementById('count-warn');
-            const countHighEl = document.getElementById('count-high');
-            const scoreExplanationEl = document.getElementById('score-explanation');
-            const summaryEl = document.getElementById('result-summary');
-            const indicatorsEl = document.getElementById('technical-indicators');
-
-            section.classList.remove('hidden');
-
-            const safeCount = res.indicators.filter(i => i.risk === 'safe').length;
-            const warnCount = res.indicators.filter(i => i.risk === 'warn').length;
-            const highCount = res.indicators.filter(i => i.risk === 'high').length;
-
-            countSafeEl.textContent = safeCount;
-            countWarnEl.textContent = warnCount;
-            countHighEl.textContent = highCount;
-            paramPassPill.textContent = `${safeCount}/6 Lolos`;
-            scoreBreakdownTag.textContent = `Skor: ${res.riskScore} / 100`;
-
-            if (res.status === 'PHISHING') {
-                banner.className = 'p-5 sm:p-6 border-b border-n8n-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-rose-500/15 to-transparent';
-                iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border bg-rose-500/15 border-rose-500/30 text-rose-400';
-                icon.setAttribute('data-lucide', 'shield-x');
-                badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/30';
-                badge.textContent = 'PHISHING BERBAHAYA';
-                scoreEl.className = 'text-2xl font-extrabold font-mono text-rose-400';
-                scoreBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-700';
-                paramPassPill.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-rose-500/15 text-rose-300 border border-rose-500/25';
-            } else if (res.status === 'SUSPICIOUS') {
-                banner.className = 'p-5 sm:p-6 border-b border-n8n-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-amber-500/15 to-transparent';
-                iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border bg-amber-500/15 border-amber-500/30 text-amber-400';
-                icon.setAttribute('data-lucide', 'shield-question');
-                badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30';
-                badge.textContent = 'MENCURIGAKAN';
-                scoreEl.className = 'text-2xl font-extrabold font-mono text-amber-400';
-                scoreBar.className = 'h-full bg-amber-400 rounded-full transition-all duration-700';
-                paramPassPill.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/25';
-            } else {
-                banner.className = 'p-5 sm:p-6 border-b border-n8n-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/15 to-transparent';
-                iconBox.className = 'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border bg-emerald-500/15 border-emerald-500/30 text-emerald-400';
-                icon.setAttribute('data-lucide', 'shield-check');
-                badge.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-                badge.textContent = 'TAUTAN AMAN';
-                scoreEl.className = 'text-2xl font-extrabold font-mono text-emerald-400';
-                scoreBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-700';
-                paramPassPill.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
-            }
-
-            scoreEl.textContent = res.riskScore;
-            scoreBar.style.width = `${res.riskScore}%`;
-            sourceTag.textContent = res.source;
-            urlDisplay.textContent = res.url;
-            scoreExplanationEl.textContent = res.scoreExplanation || buildParameterSummaryText(res.status, res.riskScore, res.indicators, res.url);
-            summaryEl.textContent = res.summary;
-
-            indicatorsEl.innerHTML = res.indicators.map(item => {
-                const badgeStyle = item.risk === 'high'
-                    ? 'bg-rose-500/10 border-rose-500/25 text-rose-300'
-                    : item.risk === 'warn'
-                    ? 'bg-amber-500/10 border-amber-500/25 text-amber-300'
-                    : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300';
-                const dotColor = item.risk === 'high' ? 'bg-rose-400' : item.risk === 'warn' ? 'bg-amber-400' : 'bg-emerald-400';
-                const labelText = item.risk === 'high' ? 'BERBAHAYA' : item.risk === 'warn' ? 'PERINGATAN' : 'LOLOS';
-
-                return `
-                    <div class="p-3 rounded-xl bg-[#121316] border border-n8n-border flex items-start justify-between gap-3">
-                        <div class="space-y-0.5">
-                            <div class="text-xs font-medium text-white">${escapeHtml(item.label)}</div>
-                            <div class="text-[11px] text-gray-300">${escapeHtml(item.detail)}</div>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-md text-[10px] font-mono border shrink-0 flex items-center gap-1.5 ${badgeStyle}">
-                            <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
-                            ${labelText}
-                        </span>
-                    </div>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-            section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-
-        // --- History Table ---
-        function loadHistory() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEYS.HISTORY);
-                scanHistory = raw ? JSON.parse(raw) : [];
-            } catch (e) {
-                scanHistory = [];
-            }
-        }
-
-        function saveHistory() {
-            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(scanHistory));
-        }
-
-        function addHistoryRecord(record) {
-            scanHistory.unshift(record);
-            if (scanHistory.length > 50) scanHistory.pop();
-            saveHistory();
-            renderHistory();
-        }
-
-        function renderHistory() {
-            const tbody = document.getElementById('history-table-body');
-            const query = document.getElementById('history-search').value.toLowerCase().trim();
-            const filter = document.getElementById('history-filter').value;
-
-            const filtered = scanHistory.filter(item => {
-                const matchesQuery = item.url.toLowerCase().includes(query);
-                const matchesFilter = filter === 'ALL' || item.status === filter;
-                return matchesQuery && matchesFilter;
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="5" class="py-8 text-center text-gray-400 font-mono text-xs">
-                            Belum ada riwayat pemindaian.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(item => {
-                const dateObj = new Date(item.timestamp);
-                const timeStr = dateObj.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' · ' + dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
-
-                let statusBadge = '';
-                if (item.status === 'PHISHING') {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/25">PHISHING</span>`;
-                } else if (item.status === 'SUSPICIOUS') {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/25">MENCURIGAKAN</span>`;
-                } else {
-                    statusBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">AMAN</span>`;
-                }
-
-                return `
-                    <tr class="hover:bg-[#16181d] transition">
-                        <td class="py-3 px-4 font-mono text-[11px] text-gray-300 whitespace-nowrap">${timeStr}</td>
-                        <td class="py-3 px-4 font-mono text-gray-200 max-w-xs truncate" title="${escapeHtml(item.url)}">${escapeHtml(item.url)}</td>
-                        <td class="py-3 px-4 whitespace-nowrap">${statusBadge}</td>
-                        <td class="py-3 px-4 font-mono font-semibold text-gray-200">${item.riskScore}%</td>
-                        <td class="py-3 px-4 text-right whitespace-nowrap">
-                            <button onclick="viewHistoryItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-[#121316] hover:bg-blue-600/20 text-blue-400 border border-n8n-border hover:border-blue-500/30 text-[11px] font-medium transition">
-                                Detail
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            lucide.createIcons();
-        }
-
-        function viewHistoryItem(id) {
-            const item = scanHistory.find(x => x.id === id);
-            if (item) {
-                renderAnalysisResult(item);
-            }
-        }
-
-        function clearHistory() {
-            scanHistory = [];
-            saveHistory();
-            renderHistory();
-            showToast('Riwayat pemindaian dibersihkan.', 'info');
-        }
-
-        function exportHistoryCSV() {
-            if (scanHistory.length === 0) {
-                showToast('Tidak ada data untuk diekspor.', 'warning');
-                return;
-            }
-            const headers = ['Timestamp', 'URL', 'Status', 'RiskScore', 'Summary'];
-            const rows = scanHistory.map(r => [
-                r.timestamp,
-                `"${r.url.replace(/"/g, '""')}"`,
-                r.status,
-                r.riskScore,
-                `"${r.summary.replace(/\n/g, ' ').replace(/"/g, '""')}"`
-            ]);
-            const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `phishing-tracker-log-${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('File CSV berhasil diunduh.', 'success');
-        }
-
-        // --- Utilities ---
-        function sleep(ms) {
-            return new Promise(resolve => setTimeout(resolve, ms));
-        }
-
-        function escapeHtml(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                success: 'border-emerald-500/40 bg-[#161e1b] text-emerald-200',
-                error: 'border-rose-500/40 bg-[#211518] text-rose-200',
-                warning: 'border-amber-500/40 bg-[#211c14] text-amber-200',
-                info: 'border-blue-500/40 bg-[#151a24] text-blue-200'
-            };
-            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
-            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(8px)';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-    </script>
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(scanHistory));
+        renderHistory();
+      } catch (err) {
+        showToast(`Gagal menghubungi Webhook n8n: ${err.message}`);
+      } finally {
+        scanBtn.disabled = false;
+        scanBtn.textContent = "🔍 Analisis Link";
+      }
+    }
+
+    scanBtn.addEventListener("click", analyzeUrl);
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") analyzeUrl();
+    });
+
+    searchInput.addEventListener("input", renderHistory);
+    statusFilter.addEventListener("change", renderHistory);
+
+    exportCsvBtn.addEventListener("click", () => {
+      if (scanHistory.length === 0) {
+        showToast("Tidak ada data riwayat untuk diekspor.");
+        return;
+      }
+      const rows = [["Waktu", "Target URL", "Status", "Skor"]];
+      scanHistory.forEach((item) => {
+        rows.push([item.time, `"${item.url.replace(/"/g, '""')}"`, item.status, `${item.score}%`]);
+      });
+      const csvContent = "data:text/csv;charset=utf-8," + rows.map((r) => r.join(",")).join("\n");
+      const link = document.createElement("a");
+      link.setAttribute("href", encodeURI(csvContent));
+      link.setAttribute("download", "riwayat_phishing_tracker.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    clearHistoryBtn.addEventListener("click", () => {
+      scanHistory = [];
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory();
+    });
+
+    renderHistory();
+  </script>
 </body>
 </html>
