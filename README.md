@@ -1,20 +1,30 @@
-# phising-tracker
 # Link Phishing Tracker
 
-Link Phishing Tracker adalah aplikasi web untuk memeriksa dan menganalisis potensi ancaman phishing atau tautan berbahaya secara real-time sebelum diklik. Proyek ini menggabungkan antarmuka web ringan dengan alur kerja otomatis berbasis n8n, kecerdasan buatan (AI Agent), serta penyimpanan riwayat pemindaian terpusat di Supabase.
+Live Demo: https://arthurrozi04-dot.github.io/phising-tracker/
 
-🔗 Live Demo: [https://arthurrozi04-dot.github.io/phising-tracker/](https://arthurrozi04-dot.github.io/phising-tracker/)
+# Penjelasan Aplikasi
+Link Phishing Tracker adalah aplikasi web untuk mengecek keamanan sebuah tautan (URL) sebelum diklik. Aplikasi ini memadukan pengecekan teknis struktur URL di sisi web dengan analisis kecerdasan buatan (DeepSeek AI) melalui otomatisasi workflow n8n serta penyimpanan riwayat ke database Supabase.
 
+# Fitur Utama
+1. Auto-Connect Webhook: Langsung terhubung ke server n8n tanpa perlu konfigurasi manual.
+2. Pemeriksaan 6 Parameter URL: Mengecek protokol HTTPS, ekstensi domain, kedalaman subdomain atau shortlink, pola typo-squatting, kata kunci sensitif pada path, serta penggunaan IP mentah atau port tidak standar.
+3. Analisis DeepSeek AI: Memberikan evaluasi risiko dan rekomendasi keamanan tautan secara otomatis.
+4. Skor & Klasifikasi Risiko: Menampilkan status Aman, Mencurigakan, atau Phishing Berbahaya beserta skor 0–100.
+5. Riwayat & Ekspor Data: Menyimpan log pengecekan ke Supabase dan browser, lengkap dengan fitur pencarian, filter status, dan unduh CSV.
 
-## Fitur Utama
-- Analisis Tautan Real-Time: Mengevaluasi struktur URL, indikasi typosquatting, domain mencurigakan, dan pola serangan phishing menggunakan AI.
-- Skor Risiko & Klasifikasi Otomatis: Mengelompokkan hasil pemindaian ke dalam status Aman, Mencurigakan, atau Berbahaya lengkap dengan persentase tingkat risiko.
-- Otomatisasi Workflow (n8n): Memproses permintaan analisis dari frontend ke model AI dan database secara otomatis melalui Webhook.
-- Pencatatan Riwayat (Supabase & Local Storage):Menyimpan log setiap tautan yang diperiksa ke database PostgreSQL di Supabase sekaligus menampilkan riwayat cepat di browser beserta fitur pencarian, filter status, dan ekspor CSV.
+# Manfaat
+1. Mencegah pencurian data dan kredensial dari situs phishing sebelum tautan dibuka.
+2. Membantu pengguna mengenali ciri teknis tautan berbahaya dengan cepat.
+3. Mendokumentasikan riwayat tautan yang pernah diperiksa secara otomatis untuk kebutuhan audit atau laporan.
 
-Cara Penggunaan
-1. Buka halaman web Link Phishing Tracker.
-2. Tempelkan tautan (URL) yang ingin diperiksa pada kolom input (atau gunakan tombol Paste).
-3. Klik Analisis Link dan tunggu beberapa detik hingga hasil evaluasi serta skor keamanan muncul.
-4. Klik Detail pada tabel riwayat untuk membaca laporan analisis lengkap atau gunakan tombol CSV untuk mengunduh laporan pemindaian.
+# Workflow Sistem
+1. Web Frontend (GitHub Pages): Pengguna memasukkan URL, sistem memeriksa 6 parameter teknis dan mengirim request GET ke n8n.
+2. n8n Webhook: Menerima URL dari web dan meneruskannya ke AI Agent.
+3. DeepSeek AI Agent: Menganalisis pola domain serta tingkat risiko phishing dari tautan.
+4. Supabase: Menyimpan data URL, hasil analisis, dan waktu pengecekan ke database.
+5. Respond to Webhook: Mengirim hasil analisis kembali ke tampilan web.
 
+# Teknologi
+Frontend: HTML5, Tailwind CSS, JavaScript (GitHub Pages)
+Automation & AI: n8n, DeepSeek AI
+Database: Supabase (PostgreSQL)
