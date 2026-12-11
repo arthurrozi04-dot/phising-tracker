@@ -5,8 +5,7 @@ Live Demo: https://arthurrozi04-dot.github.io/phising-tracker/
 # Penjelasan Aplikasi
 <img width="1917" height="1038" alt="image" src="https://github.com/user-attachments/assets/abea9c82-97a5-48e3-a785-87ee6747069b" />
 *foto contoh tampilan aplikasinya 
-
-
+.
 Link Phishing Tracker adalah aplikasi web untuk mengecek keamanan sebuah tautan (URL) sebelum diklik. Aplikasi ini memadukan pengecekan teknis struktur URL di sisi web dengan analisis kecerdasan buatan (DeepSeek AI) melalui otomatisasi workflow n8n serta penyimpanan riwayat ke database Supabase.
 
 # Fitur Utama
