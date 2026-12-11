@@ -30,3 +30,6 @@ Link Phishing Tracker adalah aplikasi web untuk mengecek keamanan sebuah tautan 
 Frontend: HTML5, Tailwind CSS, JavaScript (GitHub Pages)
 Automation & AI: n8n, DeepSeek AI
 Database: Supabase (PostgreSQL)
+<img width="1917" height="970" alt="image" src="https://github.com/user-attachments/assets/9049c270-3640-40e3-b297-1f7c9d1eab25" />
+
+
