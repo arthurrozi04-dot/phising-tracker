@@ -400,7 +400,7 @@
         <p>Link Phishing Tracker</p>
     </footer>
 
-    <!-- MODAL: Webhook Configuration Settings -->
+    <!-- MODAL: Webhook Configuration Settings (Read-Only / Locked) -->
     <div id="settings-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="bg-n8n-card border border-n8n-border rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
             <div class="flex items-center justify-between border-b border-n8n-border pb-4">
@@ -408,7 +408,13 @@
                     <div class="w-9 h-9 rounded-xl bg-n8n-pink/15 border border-n8n-pink/30 flex items-center justify-center">
                         <i data-lucide="webhook" class="w-5 h-5 text-n8n-pink"></i>
                     </div>
-                    <h3 class="text-base font-bold text-white">Konfigurasi Webhook n8n</h3>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Konfigurasi Webhook n8n</h3>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-mono text-amber-400">
+                            <i data-lucide="lock" class="w-3 h-3"></i>
+                            Terkunci (Read-Only)
+                        </span>
+                    </div>
                 </div>
                 <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -421,8 +427,8 @@
                     <input 
                         type="url" 
                         id="webhook-url-input" 
-                        placeholder="https://n8n.domainanda.com/webhook/phishing-tracker" 
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#121316] border border-n8n-border text-xs font-mono text-white placeholder-gray-500 focus:outline-none focus:border-blue-500"
+                        readonly
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#0e0f12] border border-n8n-border text-xs font-mono text-gray-300 cursor-not-allowed select-all focus:outline-none"
                     >
                 </div>
 
@@ -433,8 +439,8 @@
                             type="text" 
                             id="param-name-input" 
                             value="url"
-                            placeholder="url" 
-                            class="w-full px-3.5 py-2 rounded-xl bg-[#121316] border border-n8n-border text-xs font-mono text-white focus:outline-none focus:border-blue-500"
+                            readonly
+                            class="w-full px-3.5 py-2 rounded-xl bg-[#0e0f12] border border-n8n-border text-xs font-mono text-gray-300 cursor-not-allowed select-all focus:outline-none"
                         >
                     </div>
 
@@ -444,15 +450,16 @@
                             type="text" 
                             id="session-id-input" 
                             value="web-tracker-session-01"
-                            class="w-full px-3.5 py-2 rounded-xl bg-[#121316] border border-n8n-border text-xs font-mono text-white focus:outline-none focus:border-blue-500"
+                            readonly
+                            class="w-full px-3.5 py-2 rounded-xl bg-[#0e0f12] border border-n8n-border text-xs font-mono text-gray-300 cursor-not-allowed select-all focus:outline-none"
                         >
                     </div>
                 </div>
 
-                <!-- Multi-param compatibility toggle -->
-                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#121316] border border-n8n-border cursor-pointer select-none">
-                    <input type="checkbox" id="multi-param-input" checked class="w-4 h-4 rounded accent-blue-600">
-                    <span class="text-xs text-gray-200">Kirim juga alias parameter umum (<code class="text-blue-400">link</code>, <code class="text-blue-400">chatInput</code>)</span>
+                <!-- Multi-param compatibility toggle (Locked) -->
+                <label class="flex items-center gap-2.5 p-3 rounded-xl bg-[#0e0f12] border border-n8n-border cursor-not-allowed select-none opacity-80">
+                    <input type="checkbox" id="multi-param-input" checked disabled class="w-4 h-4 rounded accent-blue-600 cursor-not-allowed">
+                    <span class="text-xs text-gray-300">Kirim juga alias parameter umum (<code class="text-blue-400">link</code>, <code class="text-blue-400">chatInput</code>)</span>
                 </label>
 
                 <!-- Preview Request URL -->
@@ -463,37 +470,26 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-between pt-2 border-t border-n8n-border">
-                <button onclick="resetToDefaultWebhook()" class="px-3.5 py-2 rounded-xl text-xs font-medium text-blue-400 hover:bg-blue-500/10 border border-blue-500/20 transition">
-                    Reset Default URL
+            <div class="flex items-center justify-end pt-2 border-t border-n8n-border">
+                <button onclick="closeSettingsModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition shadow-lg shadow-blue-600/20">
+                    Tutup
                 </button>
-                <div class="flex items-center gap-2.5">
-                    <button onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-gray-300 hover:bg-gray-800 transition">
-                        Batal
-                    </button>
-                    <button onclick="saveSettings()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition shadow-lg shadow-blue-600/20">
-                        Simpan
-                    </button>
-                </div>
             </div>
         </div>
     </div>
 
     <script>
-        // --- Default Production Webhook (Auto-Connect) ---
-        const DEFAULT_WEBHOOK_URL = 'https://n8n-7cfa5ciwspnm.eu1.sumopod.my.id/webhook/b2cfbf53-8ab7-4154-90e4-512e552cb568';
-
-        // --- State & Storage Keys ---
-        const STORAGE_KEYS = {
-            SETTINGS: 'n8n_phishing_tracker_settings_v3',
-            HISTORY: 'n8n_phishing_tracker_history_v2'
-        };
-
-        let appSettings = {
-            webhookUrl: DEFAULT_WEBHOOK_URL,
+        // --- Locked Production Webhook (Read-Only & Auto-Connect) ---
+        const LOCKED_CONFIG = Object.freeze({
+            webhookUrl: 'https://n8n-7cfa5ciwspnm.eu1.sumopod.my.id/webhook/b2cfbf53-8ab7-4154-90e4-512e552cb568',
             paramName: 'url',
             sessionId: 'web-tracker-session-01',
             sendMultiParams: true
+        });
+
+        // --- State & Storage Keys ---
+        const STORAGE_KEYS = {
+            HISTORY: 'n8n_phishing_tracker_history_v2'
         };
 
         let scanHistory = [];
@@ -501,88 +497,27 @@
         // --- Initialization ---
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
-            loadSettings();
             loadHistory();
-            updateConnectionUI();
             renderHistory();
-
-            ['webhook-url-input', 'param-name-input', 'session-id-input'].forEach(id => {
-                document.getElementById(id).addEventListener('input', updatePreviewGetUrl);
-            });
-            document.getElementById('multi-param-input').addEventListener('change', updatePreviewGetUrl);
         });
 
-        // --- Settings Management ---
-        function loadSettings() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    appSettings = {
-                        ...appSettings,
-                        ...parsed,
-                        webhookUrl: parsed.webhookUrl || DEFAULT_WEBHOOK_URL
-                    };
-                } else {
-                    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
-                }
-            } catch (e) {
-                console.error('Gagal memuat pengaturan:', e);
-                appSettings.webhookUrl = DEFAULT_WEBHOOK_URL;
-            }
-        }
-
-        function saveSettings() {
-            const url = document.getElementById('webhook-url-input').value.trim() || DEFAULT_WEBHOOK_URL;
-            const param = document.getElementById('param-name-input').value.trim() || 'url';
-            const session = document.getElementById('session-id-input').value.trim() || 'web-tracker-session-01';
-            const sendMultiParams = document.getElementById('multi-param-input').checked;
-
-            appSettings = { webhookUrl: url, paramName: param, sessionId: session, sendMultiParams };
-            localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
-            
-            updateConnectionUI();
-            closeSettingsModal();
-            showToast('URL Webhook n8n berhasil disimpan.', 'success');
-        }
-
-        function resetToDefaultWebhook() {
-            document.getElementById('webhook-url-input').value = DEFAULT_WEBHOOK_URL;
-            updatePreviewGetUrl();
-            showToast('URL dikembalikan ke webhook default.', 'info');
-        }
-
-        function updateConnectionUI() {
-            const dot = document.getElementById('mode-dot');
-            const label = document.getElementById('mode-label');
-            if (appSettings.webhookUrl) {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-                label.textContent = 'Webhook Terhubung';
-                label.className = 'text-emerald-300 font-medium';
-            } else {
-                dot.className = 'w-2 h-2 rounded-full bg-rose-400';
-                label.textContent = 'Webhook Belum Diatur';
-                label.className = 'text-rose-300 font-medium';
-            }
-        }
-
         function updatePreviewGetUrl() {
-            const url = document.getElementById('webhook-url-input').value.trim() || DEFAULT_WEBHOOK_URL;
-            const param = document.getElementById('param-name-input').value.trim() || 'url';
-            const session = document.getElementById('session-id-input').value.trim() || 'web-tracker-session-01';
-            const multi = document.getElementById('multi-param-input').checked;
+            const url = LOCKED_CONFIG.webhookUrl;
+            const param = LOCKED_CONFIG.paramName;
+            const session = LOCKED_CONFIG.sessionId;
             const sep = url.includes('?') ? '&' : '?';
-            const extra = multi ? '&link=https://contoh.com&chatInput=https://contoh.com' : '';
+            const extra = LOCKED_CONFIG.sendMultiParams ? '&link=https://contoh.com&chatInput=https://contoh.com' : '';
             document.getElementById('preview-get-url').textContent = `GET ${url}${sep}${param}=https://contoh.com${extra}&sessionId=${session}`;
         }
 
         function openSettingsModal() {
-            document.getElementById('webhook-url-input').value = appSettings.webhookUrl || DEFAULT_WEBHOOK_URL;
-            document.getElementById('param-name-input').value = appSettings.paramName;
-            document.getElementById('session-id-input').value = appSettings.sessionId;
-            document.getElementById('multi-param-input').checked = appSettings.sendMultiParams !== false;
+            document.getElementById('webhook-url-input').value = LOCKED_CONFIG.webhookUrl;
+            document.getElementById('param-name-input').value = LOCKED_CONFIG.paramName;
+            document.getElementById('session-id-input').value = LOCKED_CONFIG.sessionId;
+            document.getElementById('multi-param-input').checked = LOCKED_CONFIG.sendMultiParams;
             updatePreviewGetUrl();
             document.getElementById('settings-modal').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function closeSettingsModal() {
@@ -658,10 +593,6 @@
             let rawUrl = document.getElementById('url-input').value.trim();
             if (!rawUrl) return;
 
-            if (!appSettings.webhookUrl) {
-                appSettings.webhookUrl = DEFAULT_WEBHOOK_URL;
-            }
-
             if (!/^https?:\/\//i.test(rawUrl)) {
                 rawUrl = 'https://' + rawUrl;
                 document.getElementById('url-input').value = rawUrl;
@@ -702,16 +633,15 @@
 
         // --- Live n8n GET Webhook Integration ---
         async function callLiveN8nWebhook(targetUrl) {
-            const base = appSettings.webhookUrl || DEFAULT_WEBHOOK_URL;
+            const base = LOCKED_CONFIG.webhookUrl;
             const separator = base.includes('?') ? '&' : '?';
             const params = new URLSearchParams();
-            params.set(appSettings.paramName || 'url', targetUrl);
-            if (appSettings.sendMultiParams !== false) {
-                if (appSettings.paramName !== 'url') params.set('url', targetUrl);
+            params.set(LOCKED_CONFIG.paramName, targetUrl);
+            if (LOCKED_CONFIG.sendMultiParams) {
                 params.set('link', targetUrl);
                 params.set('chatInput', targetUrl);
             }
-            params.set('sessionId', appSettings.sessionId || 'web-tracker-session-01');
+            params.set('sessionId', LOCKED_CONFIG.sessionId);
 
             const requestUrl = `${base}${separator}${params.toString()}`;
 
